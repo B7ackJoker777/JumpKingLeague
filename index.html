@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,6 +52,12 @@ select {
     font-size: 14px;
 }
 
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -81,26 +88,37 @@ tr:hover { background: #202c3c; }
 
 .position-cell {
     width: 75px;
+    text-align: center;
     white-space: nowrap;
     font-weight: bold;
 }
 
 .rank-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: 5px;
+    display: inline-block;
     vertical-align: middle;
 }
 
 .crown {
-    width: 25px;
-    height: 23px;
+    width: 29px;
+    height: 27px;
 }
 
 .cap {
-    width: 29px;
-    height: 25px;
+    width: 34px;
+    height: 27px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #718198;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+footer span {
+    color: #55aaff;
+    font-weight: bold;
 }
 
 #status {
@@ -109,16 +127,9 @@ tr:hover { background: #202c3c; }
     text-align: center;
 }
 
-footer {
-    text-align: center;
-    padding: 30px;
-    color: #718198;
-    font-size: 13px;
-}
-
 @media (max-width: 650px) {
     th, td {
-        padding: 10px 7px;
+        padding: 11px 8px;
         font-size: 12px;
     }
 
@@ -128,17 +139,17 @@ footer {
     }
 
     .position-cell {
-        width: 55px;
+        width: 48px;
     }
 
     .crown {
-        width: 20px;
-        height: 19px;
+        width: 23px;
+        height: 22px;
     }
 
     .cap {
-        width: 23px;
-        height: 21px;
+        width: 27px;
+        height: 22px;
     }
 }
 </style>
@@ -173,17 +184,19 @@ footer {
         </select>
     </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Player</th>
-                <th>Time</th>
-                <th>Date &amp; Time</th>
-            </tr>
-        </thead>
-        <tbody id="ranking"></tbody>
-    </table>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Player</th>
+                    <th>Time</th>
+                    <th>Date &amp; Time</th>
+                </tr>
+            </thead>
+            <tbody id="ranking"></tbody>
+        </table>
+    </div>
 
     <div id="status">Loading results...</div>
 
@@ -191,11 +204,15 @@ footer {
 
 <footer>
     JUMP KING LEAGUE
+    <br>
+    <span>Created by B7ack_Joker</span>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+// SUPABASE CONNECTION
+
 const SUPABASE_URL = "https://qddoycrvlgwjnhaichgo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_mu35YLkQ_dV90SV8TXG6ug_LNDPt5QL";
 
@@ -203,6 +220,8 @@ const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+
+// FORMAT RUN TIME
 
 function formatTime(ms) {
     const minutes = Math.floor(ms / 60000);
@@ -213,6 +232,8 @@ function formatTime(ms) {
         String(seconds).padStart(2, "0") + "." +
         String(milliseconds).padStart(3, "0");
 }
+
+// FORMAT DATE AND TIME
 
 function formatDate(dateString) {
     if (!dateString) return "Unknown";
@@ -232,6 +253,8 @@ function formatDate(dateString) {
         hour12: false
     }).format(date);
 }
+
+// CROWN ICON
 
 function getCrown(color) {
     const svg = document.createElementNS(
@@ -271,6 +294,8 @@ function getCrown(color) {
 
     return svg;
 }
+
+// FOURTH PLACE CAP
 
 function getCap() {
     const svg = document.createElementNS(
@@ -313,6 +338,8 @@ function getCap() {
     return svg;
 }
 
+// PERIOD FILTER
+
 function getPeriodStart(period) {
     const now = new Date();
 
@@ -322,6 +349,7 @@ function getPeriodStart(period) {
             now.getMonth(),
             now.getDate()
         );
+
         return start.toISOString();
     }
 
@@ -339,6 +367,8 @@ function getPeriodStart(period) {
 
     return null;
 }
+
+// LOAD RANKING
 
 async function renderRanking() {
     const category = document.getElementById("category").value;
@@ -369,9 +399,13 @@ async function renderRanking() {
 
         let results = data || [];
 
+        // FASTEST TIME FIRST
+
         results.sort((a, b) =>
             Number(a.run_time_ms) - Number(b.run_time_ms)
         );
+
+        // UNIQUE PLAYERS
 
         if (mode === "unique") {
             const players = new Set();
@@ -391,12 +425,15 @@ async function renderRanking() {
             return;
         }
 
+        // DISPLAY RESULTS
+
         results.forEach((result, index) => {
             const row = document.createElement("tr");
 
             const positionCell = document.createElement("td");
             positionCell.className = "position-cell";
-            positionCell.textContent = index + 1;
+
+            // TOP 4 ICONS REPLACE NUMBERS
 
             if (index === 0) {
                 positionCell.appendChild(getCrown("#f5c542"));
@@ -406,6 +443,8 @@ async function renderRanking() {
                 positionCell.appendChild(getCrown("#cd7f32"));
             } else if (index === 3) {
                 positionCell.appendChild(getCap());
+            } else {
+                positionCell.textContent = index + 1;
             }
 
             const playerCell = document.createElement("td");
@@ -434,10 +473,13 @@ async function renderRanking() {
 
     } catch (error) {
         console.error("Supabase error:", error);
+
         status.textContent =
             "Could not load results. Please try again later.";
     }
 }
+
+// FILTER EVENTS
 
 document.getElementById("category")
     .addEventListener("change", renderRanking);
@@ -448,7 +490,10 @@ document.getElementById("period")
 document.getElementById("displayMode")
     .addEventListener("change", renderRanking);
 
+// INITIAL LOAD
+
 renderRanking();
+
 </script>
 
 </body>

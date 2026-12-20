@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,7 +30,7 @@ header h1 {
 header p { color: #8998ad; }
 
 main {
-    max-width: 950px;
+    max-width: 1100px;
     margin: 35px auto;
     padding: 0 18px;
 }
@@ -72,9 +71,37 @@ th {
     font-size: 13px;
 }
 
-td:last-child, th:last-child { text-align: right; }
-
 tr:hover { background: #202c3c; }
+
+.date-cell {
+    color: #aab9cc;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.position-cell {
+    width: 75px;
+    white-space: nowrap;
+    font-weight: bold;
+}
+
+.rank-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+.crown {
+    width: 25px;
+    height: 23px;
+}
+
+.cap {
+    width: 29px;
+    height: 25px;
+}
 
 #status {
     color: #8998ad;
@@ -89,10 +116,29 @@ footer {
     font-size: 13px;
 }
 
-@media (max-width: 550px) {
+@media (max-width: 650px) {
     th, td {
-        padding: 11px 8px;
-        font-size: 13px;
+        padding: 10px 7px;
+        font-size: 12px;
+    }
+
+    .date-cell {
+        font-size: 11px;
+        white-space: normal;
+    }
+
+    .position-cell {
+        width: 55px;
+    }
+
+    .crown {
+        width: 20px;
+        height: 19px;
+    }
+
+    .cap {
+        width: 23px;
+        height: 21px;
     }
 }
 </style>
@@ -133,6 +179,7 @@ footer {
                 <th>#</th>
                 <th>Player</th>
                 <th>Time</th>
+                <th>Date &amp; Time</th>
             </tr>
         </thead>
         <tbody id="ranking"></tbody>
@@ -149,7 +196,6 @@ footer {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-// SUPABASE CONNECTION
 const SUPABASE_URL = "https://qddoycrvlgwjnhaichgo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_mu35YLkQ_dV90SV8TXG6ug_LNDPt5QL";
 
@@ -166,6 +212,105 @@ function formatTime(ms) {
     return String(minutes).padStart(2, "0") + ":" +
         String(seconds).padStart(2, "0") + "." +
         String(milliseconds).padStart(3, "0");
+}
+
+function formatDate(dateString) {
+    if (!dateString) return "Unknown";
+
+    const date = new Date(dateString);
+
+    if (isNaN(date.getTime())) return "Unknown";
+
+    return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Warsaw",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+    }).format(date);
+}
+
+function getCrown(color) {
+    const svg = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+    );
+
+    svg.setAttribute("viewBox", "0 0 32 28");
+    svg.setAttribute("class", "crown rank-icon");
+    svg.setAttribute("aria-label", "Crown");
+
+    const path = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path"
+    );
+
+    path.setAttribute(
+        "d",
+        "M3 7 L10 13 L16 3 L22 13 L29 7 L26 23 L6 23 Z"
+    );
+
+    path.setAttribute("fill", color);
+    path.setAttribute("stroke", "#202a38");
+    path.setAttribute("stroke-width", "1.5");
+
+    const base = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path"
+    );
+
+    base.setAttribute("d", "M6 26 H26");
+    base.setAttribute("stroke", color);
+    base.setAttribute("stroke-width", "3");
+    base.setAttribute("stroke-linecap", "round");
+
+    svg.append(path, base);
+
+    return svg;
+}
+
+function getCap() {
+    const svg = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+    );
+
+    svg.setAttribute("viewBox", "0 0 40 30");
+    svg.setAttribute("class", "cap rank-icon");
+    svg.setAttribute("aria-label", "Fourth place cap");
+
+    const top = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path"
+    );
+
+    top.setAttribute(
+        "d",
+        "M5 18 C6 8 14 3 22 5 C29 6 33 12 33 18 Z"
+    );
+    top.setAttribute("fill", "#f4f4f4");
+    top.setAttribute("stroke", "#202a38");
+    top.setAttribute("stroke-width", "1.3");
+
+    const visor = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path"
+    );
+
+    visor.setAttribute(
+        "d",
+        "M5 18 C15 15 28 16 37 21 C29 27 12 25 5 18 Z"
+    );
+    visor.setAttribute("fill", "#e33d45");
+    visor.setAttribute("stroke", "#202a38");
+    visor.setAttribute("stroke-width", "1.3");
+
+    svg.append(top, visor);
+
+    return svg;
 }
 
 function getPeriodStart(period) {
@@ -250,7 +395,18 @@ async function renderRanking() {
             const row = document.createElement("tr");
 
             const positionCell = document.createElement("td");
+            positionCell.className = "position-cell";
             positionCell.textContent = index + 1;
+
+            if (index === 0) {
+                positionCell.appendChild(getCrown("#f5c542"));
+            } else if (index === 1) {
+                positionCell.appendChild(getCrown("#c7d0dc"));
+            } else if (index === 2) {
+                positionCell.appendChild(getCrown("#cd7f32"));
+            } else if (index === 3) {
+                positionCell.appendChild(getCap());
+            }
 
             const playerCell = document.createElement("td");
             playerCell.textContent = result.player_name;
@@ -260,7 +416,17 @@ async function renderRanking() {
                 Number(result.run_time_ms)
             );
 
-            row.append(positionCell, playerCell, timeCell);
+            const dateCell = document.createElement("td");
+            dateCell.className = "date-cell";
+            dateCell.textContent = formatDate(result.created_at);
+
+            row.append(
+                positionCell,
+                playerCell,
+                timeCell,
+                dateCell
+            );
+
             ranking.appendChild(row);
         });
 

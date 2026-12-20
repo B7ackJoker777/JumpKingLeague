@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jump King League</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #10141c;
+    color: #e8edf5;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 28px 20px;
+    text-align: center;
+    border-bottom: 1px solid #263449;
+}
+
+header h1 {
+    margin: 0;
+    color: #55aaff;
+    letter-spacing: 2px;
+}
+
+header p {
+    color: #8998ad;
+    margin-bottom: 0;
+}
+
+main {
+    max-width: 950px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+select {
+    padding: 12px;
+    background: #1b2431;
+    color: white;
+    border: 1px solid #34445a;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #171e29;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #293545;
+}
+
+th {
+    color: #72b5ff;
+    background: #1d2938;
+    font-size: 13px;
+}
+
+td:last-child, th:last-child {
+    text-align: right;
+}
+
+tr:hover {
+    background: #202c3c;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #718198;
+    font-size: 13px;
+}
+
+@media (max-width: 550px) {
+    th, td {
+        padding: 11px 8px;
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>JUMP KING LEAGUE</h1>
+    <p>Global Leaderboards</p>
+</header>
+
+<main>
+
+    <div class="controls">
+        <select id="category">
+            <option value="Main Babe">Main Babe</option>
+            <option value="New Babe+">New Babe+</option>
+            <option value="Ghost of the Babe">Ghost of the Babe</option>
+        </select>
+
+        <select id="period">
+            <option value="day">Dzień</option>
+            <option value="week">Tydzień</option>
+            <option value="month">Miesiąc</option>
+            <option value="alltime">All Time</option>
+        </select>
+
+        <select id="displayMode">
+            <option value="all">Wszystkie wyniki</option>
+            <option value="unique">Unikalni gracze</option>
+        </select>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Gracz</th>
+                <th>Czas</th>
+            </tr>
+        </thead>
+        <tbody id="ranking"></tbody>
+    </table>
+
+</main>
+
+<footer>
+    JUMP KING LEAGUE
+</footer>
+
+<script>
+const results = [
+    { player: "B7ackJoker", time: "03:58.421" },
+    { player: "Shadow", time: "04:02.115" },
+    { player: "B7ackJoker", time: "04:05.210" },
+    { player: "KingPlayer", time: "04:07.832" },
+    { player: "Shadow", time: "04:12.090" },
+    { player: "BlueKnight", time: "04:19.512" }
+];
+
+function timeToMs(time) {
+    const [minutes, seconds] = time.split(":");
+    return Number(minutes) * 60000 +
+           Number(seconds) * 1000;
+}
+
+function renderRanking() {
+    const mode = document.getElementById("displayMode").value;
+    let data = [...results];
+
+    data.sort((a, b) => timeToMs(a.time) - timeToMs(b.time));
+
+    if (mode === "unique") {
+        const players = new Set();
+        data = data.filter(result => {
+            if (players.has(result.player)) return false;
+            players.add(result.player);
+            return true;
+        });
+    }
+
+    document.getElementById("ranking").innerHTML =
+        data.map((result, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${result.player}</td>
+                <td>${result.time}</td>
+            </tr>
+        `).join("");
+}
+
+document.getElementById("displayMode")
+    .addEventListener("change", renderRanking);
+
+renderRanking();
+</script>
+
+</body>
+</html>

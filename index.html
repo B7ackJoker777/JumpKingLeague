@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -75,6 +76,12 @@ td:last-child, th:last-child { text-align: right; }
 
 tr:hover { background: #202c3c; }
 
+#status {
+    color: #8998ad;
+    padding: 18px 4px;
+    text-align: center;
+}
+
 footer {
     text-align: center;
     padding: 30px;
@@ -131,51 +138,146 @@ footer {
         <tbody id="ranking"></tbody>
     </table>
 
+    <div id="status">Loading results...</div>
+
 </main>
 
 <footer>
     JUMP KING LEAGUE
 </footer>
 
-<script>
-const results = [
-    { player: "B7ackJoker", time: "03:58.421" },
-    { player: "Shadow", time: "04:02.115" },
-    { player: "B7ackJoker", time: "04:05.210" },
-    { player: "KingPlayer", time: "04:07.832" },
-    { player: "Shadow", time: "04:12.090" },
-    { player: "BlueKnight", time: "04:19.512" }
-];
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-function timeToMs(time) {
-    const [minutes, seconds] = time.split(":");
-    return Number(minutes) * 60000 + Number(seconds) * 1000;
+<script>
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://qddoycrvlgwjnhaichgo.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_mu35YLkQ_dV90SV8TXG6ug_LNDPt5QL";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+function formatTime(ms) {
+    const minutes = Math.floor(ms / 60000);
+    const seconds = Math.floor((ms % 60000) / 1000);
+    const milliseconds = ms % 1000;
+
+    return String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0") + "." +
+        String(milliseconds).padStart(3, "0");
 }
 
-function renderRanking() {
-    const mode = document.getElementById("displayMode").value;
-    let data = [...results];
+function getPeriodStart(period) {
+    const now = new Date();
 
-    data.sort((a, b) => timeToMs(a.time) - timeToMs(b.time));
-
-    if (mode === "unique") {
-        const players = new Set();
-        data = data.filter(result => {
-            if (players.has(result.player)) return false;
-            players.add(result.player);
-            return true;
-        });
+    if (period === "day") {
+        const start = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate()
+        );
+        return start.toISOString();
     }
 
-    document.getElementById("ranking").innerHTML =
-        data.map((result, index) => `
-            <tr>
-                <td>${index + 1}</td>
-                <td>${result.player}</td>
-                <td>${result.time}</td>
-            </tr>
-        `).join("");
+    if (period === "week") {
+        return new Date(
+            now.getTime() - 7 * 24 * 60 * 60 * 1000
+        ).toISOString();
+    }
+
+    if (period === "month") {
+        return new Date(
+            now.getTime() - 30 * 24 * 60 * 60 * 1000
+        ).toISOString();
+    }
+
+    return null;
 }
+
+async function renderRanking() {
+    const category = document.getElementById("category").value;
+    const period = document.getElementById("period").value;
+    const mode = document.getElementById("displayMode").value;
+
+    const ranking = document.getElementById("ranking");
+    const status = document.getElementById("status");
+
+    ranking.replaceChildren();
+    status.textContent = "Loading results...";
+
+    try {
+        let query = db
+            .from("results")
+            .select("player_name, category, run_time_ms, created_at")
+            .eq("category", category);
+
+        const periodStart = getPeriodStart(period);
+
+        if (periodStart) {
+            query = query.gte("created_at", periodStart);
+        }
+
+        const { data, error } = await query;
+
+        if (error) throw error;
+
+        let results = data || [];
+
+        results.sort((a, b) =>
+            Number(a.run_time_ms) - Number(b.run_time_ms)
+        );
+
+        if (mode === "unique") {
+            const players = new Set();
+
+            results = results.filter(result => {
+                if (players.has(result.player_name)) {
+                    return false;
+                }
+
+                players.add(result.player_name);
+                return true;
+            });
+        }
+
+        if (results.length === 0) {
+            status.textContent = "No results yet.";
+            return;
+        }
+
+        results.forEach((result, index) => {
+            const row = document.createElement("tr");
+
+            const positionCell = document.createElement("td");
+            positionCell.textContent = index + 1;
+
+            const playerCell = document.createElement("td");
+            playerCell.textContent = result.player_name;
+
+            const timeCell = document.createElement("td");
+            timeCell.textContent = formatTime(
+                Number(result.run_time_ms)
+            );
+
+            row.append(positionCell, playerCell, timeCell);
+            ranking.appendChild(row);
+        });
+
+        status.textContent = "";
+
+    } catch (error) {
+        console.error("Supabase error:", error);
+        status.textContent =
+            "Could not load results. Please try again later.";
+    }
+}
+
+document.getElementById("category")
+    .addEventListener("change", renderRanking);
+
+document.getElementById("period")
+    .addEventListener("change", renderRanking);
 
 document.getElementById("displayMode")
     .addEventListener("change", renderRanking);

@@ -1,14 +1,12 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jump King League</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -29,10 +27,7 @@ header h1 {
     letter-spacing: 2px;
 }
 
-header p {
-    color: #8998ad;
-    margin-bottom: 0;
-}
+header p { color: #8998ad; }
 
 main {
     max-width: 950px;
@@ -76,13 +71,9 @@ th {
     font-size: 13px;
 }
 
-td:last-child, th:last-child {
-    text-align: right;
-}
+td:last-child, th:last-child { text-align: right; }
 
-tr:hover {
-    background: #202c3c;
-}
+tr:hover { background: #202c3c; }
 
 footer {
     text-align: center;
@@ -117,15 +108,15 @@ footer {
         </select>
 
         <select id="period">
-            <option value="day">Dzień</option>
-            <option value="week">Tydzień</option>
-            <option value="month">Miesiąc</option>
+            <option value="day">Daily</option>
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
             <option value="alltime">All Time</option>
         </select>
 
         <select id="displayMode">
-            <option value="all">Wszystkie wyniki</option>
-            <option value="unique">Unikalni gracze</option>
+            <option value="all">All Results</option>
+            <option value="unique">Unique Players</option>
         </select>
     </div>
 
@@ -133,8 +124,8 @@ footer {
         <thead>
             <tr>
                 <th>#</th>
-                <th>Gracz</th>
-                <th>Czas</th>
+                <th>Player</th>
+                <th>Time</th>
             </tr>
         </thead>
         <tbody id="ranking"></tbody>
@@ -158,8 +149,7 @@ const results = [
 
 function timeToMs(time) {
     const [minutes, seconds] = time.split(":");
-    return Number(minutes) * 60000 +
-           Number(seconds) * 1000;
+    return Number(minutes) * 60000 + Number(seconds) * 1000;
 }
 
 function renderRanking() {

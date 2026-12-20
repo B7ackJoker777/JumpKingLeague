@@ -6,9 +6,7 @@
 <title>Jump King League</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html {
     min-height: 100%;
@@ -43,11 +41,12 @@ header p {
 
 .creator-credit {
     position: absolute;
-    top: 12px;
-    right: 20px;
-    color: #55aaff;
-    font-size: 12px;
-    font-weight: bold;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    color: #8998ad;
+    font-size: 13px;
+    font-weight: normal;
 }
 
 main {
@@ -151,13 +150,15 @@ footer {
 
 @media (max-width: 650px) {
     header {
-        padding-top: 48px;
+        padding: 28px 12px 42px;
     }
 
     .creator-credit {
-        top: 12px;
+        top: auto;
+        bottom: 9px;
         right: 12px;
-        font-size: 11px;
+        transform: none;
+        font-size: 10px;
     }
 
     th, td {
@@ -190,9 +191,9 @@ footer {
 <body>
 
 <header>
-    <div class="creator-credit">Created by B7ack_Joker</div>
     <h1>JUMP KING LEAGUE</h1>
     <p>Global Leaderboards</p>
+    <div class="creator-credit">Created by B7ack_Joker</div>
 </header>
 
 <main>
